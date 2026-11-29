@@ -67,11 +67,12 @@ class Item:
     autostart: bool = False
     skipped: bool = False        # finished because the file was already in the folder
     early_access: str = ""       # "" or end date / "yes": Civitai early-access version (may need Buzz)
+    generation_only: bool = False  # creator allows on-site generation only (usageControl)
 
     PERSISTED = (
         "url", "host", "id", "kind", "model_id", "version_id", "name", "version_name",
         "creator", "model_type", "base_model", "filename", "download_url", "size",
-        "sha256", "group_id", "state", "done_bytes", "error", "error_info", "dest_path", "skipped", "early_access",
+        "sha256", "group_id", "state", "done_bytes", "error", "error_info", "dest_path", "skipped", "early_access", "generation_only",
     )
 
     @property

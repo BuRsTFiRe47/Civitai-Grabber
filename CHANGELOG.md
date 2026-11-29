@@ -1,5 +1,12 @@
 # Changelog / Değişiklik günlüğü
 
+## 1.1.0 — 2026-11-29
+
+- **TR:** **Linux desteği:** GitHub Actions artık Linux (x86_64) için de derliyor: `CivitaiGrabber-linux-x86_64.tar.gz` Releases'e Windows zip'iyle birlikte eklenir. Açıp `./install.sh` çalıştır: `~/.local/opt/CivitaiGrabber` altına kurar, uygulama menüsüne ve simgesine ekler, `civitai-grabber` komutunu verir; `./install.sh --uninstall` kaldırır. Ayarlar yine programın yanındaki `config` klasöründe, güncellemede korunur. Kaynaktan çalıştırmak için `./run.sh`. Gerekirse `libxcb-cursor0` (Debian/Ubuntu) / `xcb-util-cursor` (Arch, CachyOS, Fedora) kur. Windows davranışı değişmedi.
+- **TR:** **"Sadece üretim" modeller:** yaratıcı indirmeyi kapatıp modeli yalnızca Civitai'de üretime açtıysa artık "API anahtarı geçersiz" yerine **"Sadece üretim (indirilemez)"** yazar ve ipucunda sorunun anahtarla ilgisi olmadığı belirtilir. Tespit Civitai'nin `usageControl` alanına dayanır.
+- **EN:** **Linux support:** GitHub Actions now also builds for Linux (x86_64): `CivitaiGrabber-linux-x86_64.tar.gz` is attached to the Release next to the Windows zip. Extract and run `./install.sh`: it installs to `~/.local/opt/CivitaiGrabber`, adds an app-menu entry with icon and a `civitai-grabber` command; `./install.sh --uninstall` removes it. Settings stay in the `config` folder next to the program and survive upgrades. From source use `./run.sh`. If it does not start, install `libxcb-cursor0` (Debian/Ubuntu) / `xcb-util-cursor` (Arch, CachyOS, Fedora). Windows behaviour is unchanged.
+- **EN:** **"Generation only" models:** when the creator disabled downloads and only allows on-site generation, the row now says **"Generation only (no download)"** instead of looking like an invalid API key, and the tooltip explains it is not a key problem. Detection relies on Civitai's `usageControl` field.
+
 ## 1.0.9 — 2026-11-23
 
 - **TR:** **Grupları sırala:** gruplar sürükle-bırakla yukarı/aşağı taşınır (çizgi ekleme yerini gösterir); sol paneldeki **▲ ▼** düğmeleri seçili grubu bir basamak taşır; **A→Z** tüm grupları ada göre dizer (büyük/küçük harf fark etmez, `Pack 2` `Pack 10`'dan önce gelir). Sağ tık menüsünde *Sırala* alt menüsü (en üste/yukarı/aşağı/en alta) ve A→Z de var. Sıra kaydedilir. Satırları gruba bırakmak eskisi gibi çalışır.

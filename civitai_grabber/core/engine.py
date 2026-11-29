@@ -9,7 +9,7 @@ from typing import Iterable, Optional
 
 from PySide6.QtCore import QObject, QTimer, Signal
 
-from civitai_grabber.core.api import BuzzRequired, CivitaiError, LoginRequired, CloudflareBlocked, list_version_ids, make_session, resolve
+from civitai_grabber.core.api import BuzzRequired, CivitaiError, GenerationOnly, LoginRequired, NotFound, CloudflareBlocked, list_version_ids, make_session, resolve
 from civitai_grabber.core import power
 from civitai_grabber.core.downloader import DownloadCancelled, download, part_path, safe_filename
 from civitai_grabber.core.links import ParsedLink
@@ -341,6 +341,7 @@ class Engine(QObject):
         it.name, it.version_name, it.creator = res.name, res.version_name, res.creator
         it.model_type, it.base_model = res.model_type, res.base_model
         it.early_access = res.early_access
+        it.generation_only = res.generation_only
         it.filename, it.download_url, it.size, it.sha256 = res.filename, res.download_url, res.size, res.sha256
         for other in self.items.values():
             if other is not it and it.version_id and other.version_id == it.version_id:
@@ -575,7 +576,9 @@ class Engine(QObject):
             if it.state == DOWNLOADING:  # stopped by shutdown etc.
                 it.state = PAUSED
         elif isinstance(result, CivitaiError):
-            if isinstance(result, LoginRequired) and it.early_access:
+            if isinstance(result, (LoginRequired, NotFound)) and it.generation_only:
+                result = GenerationOnly("", result.info)   # refused because there is no download, not a key problem
+            elif isinstance(result, LoginRequired) and it.early_access:
                 # an early-access version that was refused: Buzz, not a bad API key and not Cloudflare
                 result = BuzzRequired(it.early_access if it.early_access != "yes" else "", result.info)
             it.state, it.error, it.error_info = ERROR, result.as_text(), result.info

@@ -66,6 +66,7 @@ def main(argv: list[str] | None = None) -> int:
     app.setApplicationName(APP_NAME)
     app.setOrganizationName("BuRsTFiRe47")
     app.setQuitOnLastWindowClosed(False)  # the window may be hidden in the tray; MainWindow.closeEvent quits
+    app.setDesktopFileName("civitai-grabber")   # Linux/Wayland: matches the .desktop file -> right icon
     app.setWindowIcon(theme.app_icon())   # every window/dialog + the taskbar entry
 
     storage = Storage()

@@ -41,6 +41,20 @@ python main.py
 
 Windows'ta `run.bat` (ilk çalıştırmada sanal ortam kurar), Linux/macOS'ta `./run.sh` de kullanılabilir.
 
+### Linux
+Releases sayfasından `CivitaiGrabber-linux-x86_64.tar.gz` indir:
+
+```bash
+tar xzf CivitaiGrabber-linux-x86_64.tar.gz
+cd CivitaiGrabber-linux
+./install.sh              # ~/.local/opt/CivitaiGrabber + uygulama menüsü + `civitai-grabber` komutu
+./install.sh --uninstall  # kaldır
+```
+
+- Açılmazsa Qt'nin xcb kütüphanesi eksiktir: Debian/Ubuntu `sudo apt install libxcb-cursor0`, Arch/CachyOS `sudo pacman -S xcb-util-cursor`, Fedora `sudo dnf install xcb-util-cursor`.
+- Sistem tepsisi için masaüstünün StatusNotifier/AppIndicator desteği olmalı (KDE'de var; GNOME'da eklenti gerekir). Yoksa pencere normal kapanır.
+- Ayarlar programın yanındaki `config` klasöründe durur; `install.sh` güncellerken bunu korur.
+
 ## Kullanım
 
 1. **Ayarlar → API anahtarı:** [civitai.com](https://civitai.com) → Hesap ayarları → *API Keys* ile oluşturduğun anahtarı gir. (Anahtar yalnızca Civitai'ye giden isteklerde `Authorization` başlığıyla gönderilir, indirme CDN'ine yönlendirmede gönderilmez.)
@@ -141,6 +155,20 @@ python main.py
 ```
 
 On Windows you can use `run.bat` (creates a virtual environment on first run); on Linux/macOS `./run.sh`.
+
+### Linux
+Download `CivitaiGrabber-linux-x86_64.tar.gz` from the Releases page:
+
+```bash
+tar xzf CivitaiGrabber-linux-x86_64.tar.gz
+cd CivitaiGrabber-linux
+./install.sh              # ~/.local/opt/CivitaiGrabber + app-menu entry + `civitai-grabber` command
+./install.sh --uninstall  # remove
+```
+
+- If it does not start, Qt's xcb library is missing: Debian/Ubuntu `sudo apt install libxcb-cursor0`, Arch/CachyOS `sudo pacman -S xcb-util-cursor`, Fedora `sudo dnf install xcb-util-cursor`.
+- The system tray needs a desktop with StatusNotifier/AppIndicator support (KDE has it; GNOME needs an extension). Otherwise the window just closes normally.
+- Settings live in the `config` folder next to the program; `install.sh` keeps it when upgrading.
 
 ### Usage
 

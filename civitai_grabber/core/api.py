@@ -50,6 +50,12 @@ class BuzzRequired(CivitaiError):
     code = "buzz"
 
 
+class GenerationOnly(CivitaiError):
+    """The creator only allows on-site generation: there is nothing to download. Not an API-key problem."""
+
+    code = "genonly"
+
+
 class NotFound(CivitaiError):
     code = "notfound"
 
@@ -111,6 +117,11 @@ def looks_like_buzz(body: bytes, content_type: str = "") -> bool:
         return False
     snip = (body or b"")[:4096].lower()
     return any(m in snip for m in (b"early access", b"earlyaccess", b"early_access", b"buzz"))
+
+
+def generation_only(v: dict) -> bool:
+    """usageControl says 'Generation' / 'InternalGeneration' instead of 'Download' (Civitai's own flag)."""
+    return str(v.get("usageControl") or "").strip().lower() in ("generation", "internalgeneration")
 
 
 def early_access_until(v: dict) -> str:
@@ -235,6 +246,7 @@ class Resolved:
     size: int
     sha256: str
     early_access: str = ""
+    generation_only: bool = False
 
 
 def list_version_ids(session: requests.Session, host: str, model_id: int, tag: str = "") -> list[int]:
@@ -284,6 +296,10 @@ def resolve(
         raise NotFound("no-id")
 
     files = v.get("files") or []
+    gen_only = generation_only(v)
+    if gen_only and not files:
+        log.warning("%s %s", tag, t("log.generation_only"))
+        raise GenerationOnly("usageControl=" + str(v.get("usageControl")))
     try:
         f = pick_file(files, allowed_exts)
     except NoMatchingFile:
@@ -308,4 +324,5 @@ def resolve(
         size=round(float((f or {}).get("sizeKB") or 0) * 1024),
         sha256=str(hashes.get("SHA256") or "").lower(),
         early_access=early_access_until(v),
+        generation_only=gen_only,
     )

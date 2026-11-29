@@ -90,6 +90,14 @@ class Handler(BaseHTTPRequestHandler):
                 896: ("2001-01-01T00:00:00.000Z", "/file"),      # early access already over -> free
                 897: ("", "/buzz403"),                           # no flag at all, but the body says Buzz
             }
+            if vid == 898:   # generation only, no files at all
+                return self._json({"id": 898, "modelId": 81, "name": "g", "model": {"name": "Gen", "type": "LORA"},
+                                   "creator": {"username": "gen_author"}, "usageControl": "Generation", "files": []})
+            if vid == 899:   # generation only but the API still lists a file that is refused with a login page
+                return self._json({"id": 899, "modelId": 81, "name": "g2", "model": {"name": "Gen", "type": "LORA"},
+                                   "creator": {"username": "gen_author"}, "usageControl": "Generation",
+                                   "files": [{"name": "g.safetensors", "sizeKB": 1, "primary": True,
+                                              "downloadUrl": f"http://127.0.0.1:{port}/html"}]})
             if vid in early:
                 ends, dl = early[vid]
                 v = {"id": vid, "modelId": 80, "name": "ea", "model": {"name": "EA", "type": "LORA"},

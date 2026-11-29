@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Civitai Grabber
+GenericName=Civitai downloader
+Comment=Clipboard link grabber and download manager for Civitai
+Comment[tr]=Civitai için pano bağlantı yakalayıcı ve indirme yöneticisi
+Exec=@EXEC@
+Icon=@ICON@
+Terminal=false
+Categories=Network;FileTransfer;
+StartupWMClass=civitai-grabber
+StartupNotify=false

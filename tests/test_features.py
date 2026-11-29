@@ -1,4 +1,5 @@
 """Speed limit, drag & drop re-ordering, 'all versions of a model', Breeze theme."""
+import pytest
 import os
 import threading
 import time
@@ -599,3 +600,48 @@ def test_table_rows_still_drop_onto_groups_after_group_dragging_was_added(env, q
     rect = win.group_list.visualItemRect(win.group_list.item(2))
     win.group_list.dropEvent(QDropEvent(QPointF(20, rect.center().y()), Qt.MoveAction, data, Qt.LeftButton, Qt.NoModifier))
     assert engine.items[engine.order[0]].group_id == g.id
+
+
+def test_generation_only_without_files_gets_its_own_error(env, qtbot):
+    engine, win, server, tmp = env
+    add(engine, server, 898)
+    wait_state(qtbot, engine, "error")
+    it = engine.items[engine.order[0]]
+    assert it.error.startswith("genonly")
+    from civitai_grabber.i18n import error_text
+    assert "DEĞİL" in error_text(it.error, long=True) or "NOT" in error_text(it.error, long=True)
+
+
+def test_generation_only_refused_download_is_not_reported_as_api_key(env, qtbot):
+    engine, win, server, tmp = env
+    add(engine, server, 899)
+    wait_state(qtbot, engine, "ready")
+    _group_all(engine, tmp)
+    it = engine.items[engine.order[0]]
+    assert it.generation_only
+    engine.start([it.id])
+    wait_state(qtbot, engine, "error")
+    assert it.error.startswith("genonly")
+    assert "Cloudflare" not in win.model.status_text(it)
+
+
+def test_generation_only_helper():
+    from civitai_grabber.core.api import generation_only
+    assert generation_only({"usageControl": "Generation"})
+    assert generation_only({"usageControl": "InternalGeneration"})
+    assert not generation_only({"usageControl": "Download"})
+    assert not generation_only({})
+
+
+def test_linux_packaging_files_and_workflow():
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parent.parent
+    sh = (root / "packaging/linux/install.sh").read_text()
+    assert sh.startswith("#!/usr/bin/env bash") and "--uninstall" in sh
+    desk = (root / "packaging/linux/civitai-grabber.desktop.in").read_text()
+    assert "Exec=@EXEC@" in desk and "Icon=@ICON@" in desk and "StartupWMClass=civitai-grabber" in desk
+    wf = (root / ".github/workflows/build.yml").read_text()
+    for needle in ("build-linux", "CivitaiGrabber-linux-x86_64.tar.gz", "release:", "needs: [test, build-windows, build-linux]"):
+        assert needle in wf
+    yaml = pytest.importorskip("yaml")
+    assert set(yaml.safe_load(wf)["jobs"]) == {"test", "build-windows", "build-linux", "release"}
