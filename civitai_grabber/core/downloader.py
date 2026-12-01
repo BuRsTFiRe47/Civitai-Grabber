@@ -39,6 +39,9 @@ class DownloadCancelled(Exception):
     pass
 
 
+DISABLED_SUFFIX = ".disabled"
+
+
 def safe_filename(name: str) -> str:
     name = _BAD_CHARS.sub("_", name or "").strip().strip(".")
     return name[:180]
@@ -218,16 +221,19 @@ def download(
     part = part_path(dest_dir, hint, part_suffix, url)
 
     if skip_existing and hint and expected_size > 0:
-        have = dest_dir / hint
-        try:
-            if have.is_file() and abs(have.stat().st_size - expected_size) <= 1:
-                log.info("%s %s", tag, t("log.skipped_existing", path=str(have), size=have.stat().st_size))
-                progress(have.stat().st_size, have.stat().st_size)
-                if on_skip:
-                    on_skip()
-                return have
-        except OSError:
-            pass
+        # "<name>.disabled" is what LoRA Cutoff (and similar tools) rename a switched-off LoRA to:
+        # it is still "there", so it must not be downloaded again
+        for have in (dest_dir / hint, dest_dir / (hint + DISABLED_SUFFIX)):
+            try:
+                if have.is_file() and abs(have.stat().st_size - expected_size) <= 1:
+                    key = "log.skipped_disabled" if have.name.endswith(DISABLED_SUFFIX) else "log.skipped_existing"
+                    log.info("%s %s", tag, t(key, path=str(have), size=have.stat().st_size))
+                    progress(have.stat().st_size, have.stat().st_size)
+                    if on_skip:
+                        on_skip()
+                    return have
+            except OSError:
+                pass
 
     resume = part.stat().st_size if part.exists() else 0
     log.info("%s %s", tag, t("log.dl_start", file=hint or "?", folder=str(dest_dir), resume=resume))

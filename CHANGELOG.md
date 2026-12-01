@@ -1,5 +1,10 @@
 # Changelog / Değişiklik günlüğü
 
+## 1.1.1 — 2026-12-02
+
+- **TR:** **Kapatılmış LoRA'lar tekrar indirilmez:** LoRA Cutoff gibi araçlar bir LoRA'yı kapatırken adına `.disabled` ekler (`x.safetensors.disabled`). "Dosya zaten varsa atla" açıkken artık bu kapalı kopya da "var" sayılır (aynı boyutta ise) ve indirme atlanır; satırda **"Atlandı (kapalı LoRA var)"** yazar. Boyut farklıysa normal şekilde indirilir.
+- **EN:** **Disabled LoRAs are not downloaded again:** tools like LoRA Cutoff disable a LoRA by appending `.disabled` (`x.safetensors.disabled`). With "skip if the file already exists" on, such a disabled copy now counts as existing (same size) and the download is skipped; the row says **"Skipped (disabled copy exists)"**. A different size is downloaded as usual.
+
 ## 1.1.0 — 2026-11-29
 
 - **TR:** **Linux desteği:** GitHub Actions artık Linux (x86_64) için de derliyor: `CivitaiGrabber-linux-x86_64.tar.gz` Releases'e Windows zip'iyle birlikte eklenir. Açıp `./install.sh` çalıştır: `~/.local/opt/CivitaiGrabber` altına kurar, uygulama menüsüne ve simgesine ekler, `civitai-grabber` komutunu verir; `./install.sh --uninstall` kaldırır. Ayarlar yine programın yanındaki `config` klasöründe, güncellemede korunur. Kaynaktan çalıştırmak için `./run.sh`. Gerekirse `libxcb-cursor0` (Debian/Ubuntu) / `xcb-util-cursor` (Arch, CachyOS, Fedora) kur. Windows davranışı değişmedi.

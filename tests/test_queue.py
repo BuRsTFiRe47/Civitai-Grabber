@@ -313,3 +313,16 @@ def test_failed_power_command_is_reported(env, monkeypatch):
     monkeypatch.setattr(power, "run", lambda mode: (_ for _ in ()).throw(OSError("hibernate is off")))
     win._run_power("hibernate")
     assert shown and "hibernate is off" in shown[0] and "powercfg" in shown[0]
+
+
+def test_disabled_copy_counts_as_existing(tmp_path, payload):
+    (tmp_path / "m.safetensors.disabled").write_bytes(payload)
+    p = download(sess(), "http://127.0.0.1:9/never-reachable", tmp_path, "m.safetensors", expected_size=len(payload),
+                 skip_existing=True)
+    assert p.name == "m.safetensors.disabled" and not (tmp_path / "m.safetensors").exists()
+
+
+def test_disabled_copy_with_other_size_does_not_block_download(server, tmp_path, payload):
+    (tmp_path / "m.bin.disabled").write_bytes(b"old")
+    p = download(sess(), f"http://{server}/file", tmp_path, "m.bin", expected_size=len(payload), skip_existing=True)
+    assert p.name == "m.bin" and p.read_bytes() == payload

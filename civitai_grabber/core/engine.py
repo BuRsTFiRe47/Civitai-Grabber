@@ -506,7 +506,7 @@ class Engine(QObject):
         item_id, host, url = it.id, it.host, it.download_url
         filename, size, sha = it.filename, it.size, it.sha256
         suffix = str(it.version_id or "")
-        it.skipped = False
+        it.skipped = it.skipped_disabled = False
         self._skipped.discard(item_id)
         tag = tag_of(it)
         if self.power_mode != power.NONE:
@@ -567,6 +567,7 @@ class Engine(QObject):
         if isinstance(result, Path):
             it.state, it.error, it.error_info, it.dest_path = DONE, "", "", str(result)
             it.skipped = item_id in self._skipped
+            it.skipped_disabled = it.skipped and result.name.endswith(".disabled")
             self._skipped.discard(item_id)
             try:
                 it.size = it.done_bytes = result.stat().st_size
