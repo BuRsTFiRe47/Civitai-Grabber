@@ -645,3 +645,16 @@ def test_linux_packaging_files_and_workflow():
         assert needle in wf
     yaml = pytest.importorskip("yaml")
     assert set(yaml.safe_load(wf)["jobs"]) == {"test", "build-windows", "build-linux", "release"}
+
+
+def test_speed_combo_manual_entry(env, qtbot, monkeypatch):
+    engine, win, server, tmp = env
+    monkeypatch.setattr(win, "_ask_speed", lambda: 7680)    # user typed 7.5 MB/s
+    win.speed_combo.setCurrentIndex(win.speed_combo.findData(-1))
+    assert engine.settings.speed_limit_kbps == 7680
+    assert win.speed_combo.currentData() == 7680 and win.speed_combo.findData(-1) >= 0
+    monkeypatch.setattr(win, "_ask_speed", lambda: None)    # cancelled -> unchanged
+    win.speed_combo.setCurrentIndex(win.speed_combo.findData(-1))
+    assert engine.settings.speed_limit_kbps == 7680 and win.speed_combo.currentData() == 7680
+    for mb in (5, 10, 15, 20):
+        assert win.speed_combo.findData(mb * 1024) >= 0

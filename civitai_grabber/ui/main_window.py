@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
     QDockWidget,
     QHBoxLayout,
     QHeaderView,
+    QInputDialog,
     QLabel,
     QListWidget,
     QListWidgetItem,
@@ -680,7 +681,7 @@ class MainWindow(QMainWindow):
                 self.view.scrollTo(first)
 
     # ------------------------------------------------------------------ speed limit
-    SPEED_PRESETS_KBPS = (0, 512, 1024, 2048, 5120, 10240, 20480, 51200)
+    SPEED_PRESETS_KBPS = (0, 512, 1024, 2048, 5120, 10240, 15360, 20480, 30720, 51200)
 
     def _fill_speed_combo(self):
         cur = int(self.engine.settings.speed_limit_kbps)
@@ -699,14 +700,28 @@ class MainWindow(QMainWindow):
             else:
                 label = t("spd.custom", v=mb)
             self.speed_combo.addItem(label, kb)
+        self.speed_combo.addItem(t("spd.enter"), -1)   # opens a box to type any MB/s value
         self.speed_combo.setCurrentIndex(self.speed_combo.findData(cur))
         self.speed_combo.blockSignals(False)
 
+    def _ask_speed(self):
+        """Type a limit in MB/s (0 = unlimited). Returns KB/s or None when cancelled."""
+        cur = self.engine.settings.speed_limit_kbps / 1024
+        v, ok = QInputDialog.getDouble(self, t("spd.label"), t("spd.prompt"), cur, 0.0, 100000.0, 2)
+        return int(round(v * 1024)) if ok else None
+
     def _speed_changed(self, idx: int):
         kb = self.speed_combo.itemData(idx)
+        if kb == -1:
+            kb = self._ask_speed()
+            if kb is None:                       # cancelled: put the combo back
+                self._fill_speed_combo()
+                return
         if kb is None or kb == self.engine.settings.speed_limit_kbps:
+            self._fill_speed_combo()
             return
         self.engine.set_settings(dataclasses.replace(self.engine.settings, speed_limit_kbps=int(kb)))
+        self._fill_speed_combo()
 
     # ------------------------------------------------------------------ power
     def _power_changed(self, idx: int):

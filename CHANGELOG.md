@@ -1,5 +1,10 @@
 # Changelog / Değişiklik günlüğü
 
+## 1.1.2 — 2026-12-05
+
+- **TR:** **Hız sınırı:** alttaki listeye 15 ve 30 MB/s eklendi (0,5 · 1 · 2 · 5 · 10 · 15 · 20 · 30 · 50) ve **"Elle gir…"** seçeneği geldi: istediğin değeri MB/s olarak yaz (ör. 7,5; 0 = sınırsız). Girdiğin değer listede "(özel)" olarak kalır.
+- **EN:** **Speed limit:** the status-bar list gained 15 and 30 MB/s (0.5 · 1 · 2 · 5 · 10 · 15 · 20 · 30 · 50) and an **"Enter value…"** entry: type any value in MB/s (e.g. 7.5; 0 = unlimited). Your value stays in the list as "(custom)".
+
 ## 1.1.1 — 2026-12-02
 
 - **TR:** **Kapatılmış LoRA'lar tekrar indirilmez:** LoRA Cutoff gibi araçlar bir LoRA'yı kapatırken adına `.disabled` ekler (`x.safetensors.disabled`). "Dosya zaten varsa atla" açıkken artık bu kapalı kopya da "var" sayılır (aynı boyutta ise) ve indirme atlanır; satırda **"Atlandı (kapalı LoRA var)"** yazar. Boyut farklıysa normal şekilde indirilir.
