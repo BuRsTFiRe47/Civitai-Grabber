@@ -20,7 +20,7 @@ from civitai_grabber.core.models import DONE, DOWNLOADING, ERROR, PAUSED, RESOLV
 from civitai_grabber.i18n import error_text, t
 from civitai_grabber.ui import theme
 
-COLS = ["name", "version", "creator", "type", "base", "size", "group", "status", "progress", "speed"]
+COLS = ["pos", "name", "version", "creator", "type", "base", "size", "group", "status", "progress", "speed"]
 COL_PROGRESS = COLS.index("progress")
 MIME = "application/x-civitai-grabber-ids"
 
@@ -64,6 +64,8 @@ class ItemModel(QAbstractTableModel):
             self.beginRemoveRows(QModelIndex(), row, row)
             del self._ids[row]
             self.endRemoveRows()
+            if row < len(self._ids):   # the queue numbers below the removed row moved up
+                self.dataChanged.emit(self.index(row, 0), self.index(len(self._ids) - 1, 0))
 
     def _reordered(self):
         self.beginResetModel()
@@ -95,6 +97,8 @@ class ItemModel(QAbstractTableModel):
     def headerData(self, section, orientation, role=Qt.DisplayRole):
         if orientation == Qt.Horizontal and role == Qt.DisplayRole:
             return t(f"col.{COLS[section]}")
+        if orientation == Qt.Horizontal and role == Qt.ToolTipRole and COLS[section] == "pos":
+            return t("tip.pos")
         return None
 
     def flags(self, index):
@@ -143,9 +147,10 @@ class ItemModel(QAbstractTableModel):
         if role == ProgressRole:
             return it.progress
         if role == Qt.DisplayRole:
-            return self._text(it, col)
+            return index.row() + 1 if col == "pos" else self._text(it, col)
         if role == SortRole:
             return {
+                "pos": index.row(),
                 "size": it.size,
                 "progress": it.progress,
                 "speed": it.speed,
@@ -165,6 +170,8 @@ class ItemModel(QAbstractTableModel):
                 return tip + (f"\n\n{it.error_info}" if it.error_info else "")
             if col == "status" and it.state == DONE and it.skipped:
                 return t("tip.skipped_disabled" if it.skipped_disabled else "tip.skipped", path=it.dest_path)
+            if col == "pos":
+                return t("tip.pos")
             if col == "name":
                 extra = f"\n{t('tip.early_access', date=it.early_access)}" if it.early_access else ""
                 return f"{it.display_name}\n{it.filename}\n{it.url}{extra}"
@@ -175,9 +182,9 @@ class ItemModel(QAbstractTableModel):
                 if it.state == DONE and it.skipped:
                     return QColor(c["warn"])
                 return QColor({ERROR: c["err"], DONE: c["ok"], PAUSED: c["warn"]}.get(it.state, c["text"]))
-            if col in ("creator", "type", "base", "version", "speed", "size") or (col == "group" and not it.group_id):
+            if col in ("pos", "creator", "type", "base", "version", "speed", "size") or (col == "group" and not it.group_id):
                 return QColor(c["muted"])
-        if role == Qt.TextAlignmentRole and col in ("size", "speed"):
+        if role == Qt.TextAlignmentRole and col in ("size", "speed", "pos"):
             return int(Qt.AlignRight | Qt.AlignVCenter)
         return None
 

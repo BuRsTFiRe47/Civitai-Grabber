@@ -90,7 +90,7 @@ def test_resolve_group_and_download(env, qtbot, payload):
     files = sorted(p.name for p in (tmp / "models" / "SomeCreator").iterdir())
     assert files == ["cool_lora.safetensors"]
     assert (tmp / "models" / "SomeCreator" / files[0]).read_bytes() == payload
-    assert win.proxy.index(0, 0).data(Qt.DisplayRole) == "Cool LoRA"
+    assert win.proxy.index(0, COLS.index("name")).data(Qt.DisplayRole) == "Cool LoRA"
 
 
 def test_manual_group_dialog_logic_and_drag_drop(env, qtbot):

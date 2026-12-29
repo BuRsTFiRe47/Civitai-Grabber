@@ -1,5 +1,10 @@
 # Changelog / Değişiklik günlüğü
 
+## 1.1.3 — 2026-12-29
+
+- **TR:** **Sıra sütunu (#):** listenin başına indirme sırasını gösteren bir **#** sütunu eklendi. Listeyi türe/ada/boyuta göre sıraladıktan sonra **# başlığına tıklayınca** liste tekrar gerçek indirme sırasına döner. Numaralar sürükle-bırak, silme ve yeniden sıralamada güncellenir.
+- **EN:** **Order column (#):** a **#** column showing the download order now leads the list. After sorting by type/name/size, **click the # header** to return to the real download order. Numbers update on drag & drop, removal and re-ordering.
+
 ## 1.1.2 — 2026-12-05
 
 - **TR:** **Hız sınırı:** alttaki listeye 15 ve 30 MB/s eklendi (0,5 · 1 · 2 · 5 · 10 · 15 · 20 · 30 · 50) ve **"Elle gir…"** seçeneği geldi: istediğin değeri MB/s olarak yaz (ör. 7,5; 0 = sınırsız). Girdiğin değer listede "(özel)" olarak kalır.

@@ -137,7 +137,7 @@ def test_drop_resets_column_sort_so_the_result_is_visible(env, qtbot):
     engine, win, server, tmp = env
     add(engine, server, 101, 201)
     wait_state(qtbot, engine, "ready")
-    win.view.sortByColumn(0, Qt.DescendingOrder)
+    win.view.sortByColumn(COLS.index("name"), Qt.DescendingOrder)
     ids = list(engine.order)
     _drop(win, [ids[1]], 0)
     assert win.view.horizontalHeader().sortIndicatorSection() == -1
@@ -332,7 +332,7 @@ def test_early_access_flag_is_read_from_the_api(env, qtbot):
     a, b = (engine.items[i] for i in engine.order)
     assert {a.version_id: a.early_access, b.version_id: b.early_access} == {895: "2099-12-31", 896: ""}
     ea = a if a.version_id == 895 else b
-    assert "2099-12-31" in win.model.data(win.model.index(engine.order.index(ea.id), 0), Qt.ToolTipRole)
+    assert "2099-12-31" in win.model.data(win.model.index(engine.order.index(ea.id), COLS.index("name")), Qt.ToolTipRole)
 
 
 def test_refused_early_access_version_says_buzz_not_cloudflare(env, qtbot):
@@ -658,3 +658,19 @@ def test_speed_combo_manual_entry(env, qtbot, monkeypatch):
     assert engine.settings.speed_limit_kbps == 7680 and win.speed_combo.currentData() == 7680
     for mb in (5, 10, 15, 20):
         assert win.speed_combo.findData(mb * 1024) >= 0
+
+
+def test_queue_position_column_restores_download_order(env, qtbot):
+    engine, win, server, tmp = env
+    add(engine, server, 101, 201, 301)
+    wait_state(qtbot, engine, "ready")
+    pos, name = COLS.index("pos"), COLS.index("name")
+    assert COLS[0] == "pos" and win.model.headerData(pos, Qt.Horizontal) == "#"
+    assert [win.proxy.index(r, pos).data() for r in range(3)] == [1, 2, 3]
+    win.view.sortByColumn(name, Qt.DescendingOrder)           # scramble the view by name...
+    win.view.sortByColumn(pos, Qt.AscendingOrder)             # ...and click "#" to get the queue back
+    assert [win.proxy.index(r, 0).data(IdRole) for r in range(3)] == engine.order
+    assert [win.proxy.index(r, pos).data() for r in range(3)] == [1, 2, 3]
+    ids = list(engine.order)
+    engine.remove([ids[0]])
+    assert [win.model.data(win.model.index(r, pos)) for r in range(2)] == [1, 2]
